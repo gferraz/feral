@@ -14,18 +14,55 @@ A página do projeto no GitHub Pages ficará em:
 
 **https://gferraz.github.io/feral/**
 
-Se o link ainda não abrir, habilite o Pages no repositório:
+O GitHub Pages não permite escolher `dist` como pasta diretamente. Para publicar esse build, configure o Pages com GitHub Actions:
 
-1. Abra [Settings → Pages](https://github.com/gferraz/feral/settings/pages).
-2. Em **Build and deployment**, escolha **Deploy from a branch**.
-3. Selecione a branch `main` e a pasta `/dist` como origem e salve.
-4. Aguarde a publicação. O GitHub mostrará o endereço da página nessa mesma tela.
+1. Adicione o workflow abaixo em `.github/workflows/pages.yml`.
+2. Abra [Settings → Pages](https://github.com/gferraz/feral/settings/pages) e, em **Build and deployment**, selecione **GitHub Actions** como origem.
+3. Envie o workflow para a branch `main`. Cada push nessa branch publicará `dist` automaticamente.
+4. Acompanhe a execução na aba **Actions**. O endereço publicado aparece também em **Settings → Pages**.
 
-Depois de cada alteração, gere o build e envie `dist/index.html` atualizado para o GitHub:
+```yaml
+name: Publicar GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+Depois de cada alteração, gere o build e envie os arquivos atualizados para o GitHub. O workflow publicará a pasta `dist` automaticamente:
 
 ```sh
 node scripts/build-local.mjs
-git add dist/index.html
+git add dist
 git commit -m "Atualiza build da página"
 git push
 ```
