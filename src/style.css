@@ -13,4 +13,10 @@ canvas{touch-action:none;cursor:grab}canvas.dragging{cursor:grabbing}canvas:focu
 .art-stage{position:relative}.art-hotspot{position:absolute;padding:0;border:2px solid transparent;border-radius:8px;background:transparent;cursor:pointer;touch-action:manipulation}.art-hotspot:hover,.art-hotspot:focus-visible{border-color:var(--yellow);background:#ffdd1910;outline:2px dashed #ffdd19;outline-offset:3px}.mission-hotspot{left:6.204%;top:36.458%;width:29.167%;height:13.542%;transform:rotate(-.07rad);transform-origin:top left}.bubble-hotspot{left:68.5%;top:31%;width:25%;height:16.5%;transform:rotate(.06rad);transform-origin:top left}.quote-hotspot,.quote-comic{left:40.278%;top:68.75%;width:53.241%;height:14.583%}.quote-pack{left:6.019%;top:85.677%;width:87.963%;height:6.771%}.quote-minimal{left:7.593%;top:74.479%;width:84.815%;height:14.583%}.interaction-hint{font-size:13px;color:#c4c6bb;line-height:1.6;text-align:center;margin:15px 0 0}.panel-status{font-size:12px;color:var(--yellow);line-height:1.5;text-align:center;min-height:18px;margin:6px 0 0}
 
 .finish-hotspot{left:47.222%;top:86.458%;width:45.37%;height:5.208%;transform:rotate(-.045rad);transform-origin:top left}
+.avatar-hotspot{left:3.5%;top:60.8%;width:37.5%;height:21%;border-radius:50%}
+.remove-hotspot{width:8%;height:4%;min-width:28px;min-height:28px;border-radius:50%;background:#171817d9;color:#fff;font:700 20px/1 'DM Sans',sans-serif;border:1px solid #fff9;display:grid;place-items:center;z-index:5}
+.remove-hotspot:hover,.remove-hotspot:focus-visible{background:#b13123;border-color:#fff}
+.remove-mission{left:31%;top:35%}.remove-bubble{left:88%;top:29%}.remove-quote{left:88%;top:67%}.remove-avatar{left:31%;top:60%}.remove-finish{left:87%;top:84%}
+.remove-quote-pack{left:88%;top:83%}
+.restore-panels{display:block;margin:6px auto 0;text-decoration:underline;color:var(--yellow)}
 @media(max-width:620px){.characters{grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;row-gap:14px}}
