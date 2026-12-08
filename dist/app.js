@@ -1,27 +1,65 @@
 import {frameImage,frameSticker} from './framing.mjs';
 const canvas=document.querySelector('#art'),ctx=canvas.getContext('2d');
 const people=[{id:'marvin',name:'Marvin',quotes:['A constância transforma o impossível em inevitável.','Um passo de cada vez também te leva longe.','Devagar também é uma direção. E hoje você chegou.']},{id:'zoe',name:'Zoe',quotes:['Se foi com sorriso no final, já valeu cada passo!','Sua melhor companhia é quem comemora com você.','Hoje a alegria cruzou a linha de chegada!']},{id:'mestre-otto',name:'Mestre Otto',quotes:['O caminho se revela a quem continua.','A disciplina fica quando a vontade descansa.','Respeite o esforço que ninguém viu.']},{id:'lyz',name:'Lyz',quotes:['Até que você corre bem quando para de inventar desculpas.','Pode se achar um pouco. Hoje você mereceu.','Eu apostei que você ia desistir. Que inconveniente.']}];
-let selected=0,quote=0,style='comic',photo,ready=false;const images={};
+let selected=0,quote=0,style='comic',photo,ready=false,quoteMode='suggested',customQuote='';const images={};
 function load(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src})}
 function box(x,y,w,h,color,r=0){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
-function text(t,x,y,size,color='#111a15',font='800',align='left'){ctx.textAlign=align;ctx.fillStyle=color;ctx.font=`${font} ${size}px "Barlow Condensed", sans-serif`;ctx.fillText(t,x,y)}
-function wrap(t,x,y,width,size,color,font='italic 800'){ctx.font=`${font} ${size}px "Barlow Condensed", sans-serif`;let line='',yy=y;for(const word of t.split(' ')){if(ctx.measureText(line+word).width>width&&line){text(line.trim(),x,yy,size,color,font);yy+=size*1.12;line=''}line+=word+' '}text(line.trim(),x,yy,size,color,font);return yy}
+function text(t,x,y,size,color='#111a15',font='800',align='left'){ctx.textAlign=align;ctx.fillStyle=color;ctx.font=`${font} ${size}px "Barlow Condensed", Impact, sans-serif`;ctx.fillText(t,x,y)}
+function wrap(t,x,y,width,size,color,font='italic 800'){ctx.font=`${font} ${size}px "Barlow Condensed", Impact, sans-serif`;let line='',yy=y;for(const word of t.split(' ')){if(ctx.measureText(line+word).width>width&&line){text(line.trim(),x,yy,size,color,font);yy+=size*1.12;line=''}line+=word+' '}text(line.trim(),x,yy,size,color,font);return yy}
+const missionVariants=[
+ {label:'Sair, correr, sobreviver',title:'MISSÃO CUMPRIDA',items:['SAIR','CORRER','SOBREVIVER']},
+ {label:'Tênis, coragem e chegada',title:'PLANO EXECUTADO',items:['CALÇAR O TÊNIS','CRIAR CORAGEM','CRUZAR A LINHA']},
+ {label:'Vencer a preguiça',title:'VITÓRIA DO DIA',items:['VENCER A PREGUIÇA','DAR O PRIMEIRO PASSO','VOLTAR COM ORGULHO']},
+ {label:'No meu ritmo',title:'DO MEU JEITO',items:['RESPEITAR O RITMO','SEGUIR EM FRENTE','COMEMORAR CADA KM']},
+ {label:'Acordar e fazer acontecer',title:'TÁ NA CONTA',items:['ACORDAR CEDO','ENCARAR O PERCURSO','FAZER ACONTECER']}
+];
+const bubbleVariants=[
+ {label:'Pernas tremem, mas deu certo',lines:['PERNAS?','TREMEM.','MAS DEU','CERTO!']},
+ {label:'Fôlego sumiu, orgulho sobrou',lines:['FÔLEGO?','SUMIU.','ORGULHO?','SOBROU!']},
+ {label:'Cansaço passa, conquista fica',lines:['CANSAÇO?','PASSA.','CONQUISTA?','FICA!']},
+ {label:'Ritmo próprio, missão feita',lines:['RITMO?','O MEU.','MISSÃO?','FEITA!']},
+ {label:'Suor de sobra, sorriso também',lines:['SUOR?','DE SOBRA.','SORRISO?','TAMBÉM!']}
+];
+const finishVariants=['SOBREVIVI!','EU CONSEGUI!','TÁ NA CONTA!','MAIS UMA PRA CONTA!','FUI LÁ E FIZ!'];
+let missionIndex=0,bubbleIndex=0,finishIndex=0;
+function syncInteractions(){
+ const mission=document.querySelector('#nextMission'),bubble=document.querySelector('#nextBubble'),message=document.querySelector('#nextQuote');
+ mission.hidden=bubble.hidden=style!=='comic';
+ const finish=document.querySelector('#nextFinish');finish.hidden=style!=='comic';finish.setAttribute('aria-label',`Trocar conclusão: ${finishVariants[finishIndex]}. Opção ${finishIndex+1} de ${finishVariants.length}`);
+ mission.setAttribute('aria-label',`Trocar missão: ${missionVariants[missionIndex].label}. Opção ${missionIndex+1} de ${missionVariants.length}`);
+ bubble.setAttribute('aria-label',`Trocar balão: ${bubbleVariants[bubbleIndex].label}. Opção ${bubbleIndex+1} de ${bubbleVariants.length}`);
+ message.className='art-hotspot quote-hotspot quote-'+style;
+ message.setAttribute('aria-label',ownQuote()?'Editar minha frase':`Próxima frase. Opção ${quote+1} de ${quotePool().length}`);
+ message.title=ownQuote()?'Clique para editar sua frase':'Clique para trocar a frase';
+}
+function cyclePanel(panel){if(!ready)return;let note;if(panel==='mission'){missionIndex=(missionIndex+1)%missionVariants.length;note=`Missão ${missionIndex+1} de ${missionVariants.length}: ${missionVariants[missionIndex].label}`}else if(panel==='bubble'){bubbleIndex=(bubbleIndex+1)%bubbleVariants.length;note=`Balão ${bubbleIndex+1} de ${bubbleVariants.length}: ${bubbleVariants[bubbleIndex].label}`}else if(panel==='finish'){finishIndex=(finishIndex+1)%finishVariants.length;note=`Conclusão ${finishIndex+1} de ${finishVariants.length}: ${finishVariants[finishIndex]}`}else{if(quoteMode==='custom'){const input=document.querySelector('#customQuote');input.focus();input.scrollIntoView({block:'center',behavior:'smooth'});return}quote=(quote+1)%quotePool().length;note=`Frase ${quote+1} de ${quotePool().length}: ${activeQuote()}`}draw();document.querySelector('#panelStatus').textContent=note;}
+function fitLine(t,x,y,width,size,color='#162219',align='left',font='italic 800'){while(size>18){ctx.font=`${font} ${size}px "Barlow Condensed", Impact, sans-serif`;if(ctx.measureText(t).width<=width)break;size--}text(t,x,y,size,color,font,align)}
+const packQuotes=['A Matilha celebra com você. Cada passo seu merece essa comemoração.','Você conseguiu! A Matilha está com você em cada conquista.','Sua conquista merece aplausos de toda a Matilha.'];
+function quotePool(){return style==='pack'?packQuotes:people[selected].quotes}
+function ownQuote(){return quoteMode==='custom'&&customQuote.trim().length>0}
+function activeQuote(){return ownQuote()?customQuote.trim():quotePool()[quote]}
+function syncQuotes(){document.querySelector('#customField').hidden=quoteMode!=='custom';document.querySelector('#quoteCount').textContent=customQuote.length+' / 120 caracteres';}
+function fittedQuote(t,x,y,w,h,maxSize,color,align='left'){
+ let lines=[],size=maxSize;
+ for(;size>=22;size--){ctx.font=`italic 800 ${size}px "Barlow Condensed", Impact, sans-serif`;lines=[];let line='';for(const char of t.replace(/\s+/g,' ')){if(line&&ctx.measureText(line+char).width>w){const space=line.lastIndexOf(' ');if(space>0){lines.push(line.slice(0,space));line=line.slice(space+1)+char}else{lines.push(line);line=char}}else line+=char}if(line.trim())lines.push(line.trim());if(lines.length*size*1.15<=h)break}
+ lines.forEach((line,i)=>text(line,x,y+size+i*size*1.15,size,color,'italic 800',align));
+}
 function cover(i,x,y,w,h){let ratio=Math.max(w/i.width,h/i.height);ctx.drawImage(i,x+(w-i.width*ratio)/2,y+(h-i.height*ratio)/2,i.width*ratio,i.height*ratio)}
 const frames={photo:{zoom:1,x:0,y:0},pack:{zoom:1,x:0,y:0}};
 let target='photo';
 const areas={photo:{x:20,y:160,w:1040,h:1740},pack:{x:65,y:1025,w:950,h:630}};
 function drawFramed(image,key){const a=areas[key],r=(key==='pack'?frameSticker:frameImage)(image,a,frames[key]);ctx.save();ctx.beginPath();if(key==='pack')ctx.rect(24,200,1032,1580);else ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();ctx.drawImage(image,r.x,r.y,r.w,r.h);ctx.restore()}
 function syncFraming(){document.querySelector('#framingTargetLabel').hidden=style!=='pack';if(style!=='pack')target='photo';document.querySelector('#framingTarget').value=target;document.querySelector('#zoom').min=target==='pack'?'0.5':'1';document.querySelector('#zoom').value=frames[target].zoom;document.querySelector('#zoomValue').textContent=Math.round(frames[target].zoom*100)+'%';}
-function ribbon(t,x,y,w,h,size){ctx.save();ctx.translate(x,y);ctx.rotate(-.045);box(5,10,w,h,'#0c1d17');box(0,0,w,h,'#ffda20');text(t,w/2,h*.76,size,'#111c16','italic 900','center');ctx.restore()}
-function draw(){syncFraming();if(!ready)return;const p=people[selected];ctx.clearRect(0,0,1080,1920);box(0,0,1080,1920,'#143a30');if(photo)drawFramed(photo,'photo');let grad=ctx.createLinearGradient(0,800,0,1920);grad.addColorStop(0,'#08271c00');grad.addColorStop(1,'#08271cf5');ctx.fillStyle=grad;ctx.fillRect(20,20,1040,1880);ctx.strokeStyle=style==='minimal'?'#f9f1d9':'#ffda20';ctx.lineWidth=8;ctx.strokeRect(24,24,1032,1872);
+function ribbon(t,x,y,w,h,size){ctx.save();ctx.translate(x,y);ctx.rotate(-.045);box(5,10,w,h,'#0c1d17');box(0,0,w,h,'#ffda20');while(size>22){ctx.font=`italic 900 ${size}px "Barlow Condensed", Impact, sans-serif`;if(ctx.measureText(t).width<=w-40)break;size--}text(t,w/2,h*.76,size,'#111c16','italic 900','center');ctx.restore()}
+function draw(){document.querySelector('#panelStatus').textContent='';syncFraming();syncQuotes();syncInteractions();if(!ready)return;const p=people[selected];ctx.clearRect(0,0,1080,1920);box(0,0,1080,1920,'#143a30');if(photo)drawFramed(photo,'photo');let grad=ctx.createLinearGradient(0,800,0,1920);grad.addColorStop(0,'#08271c00');grad.addColorStop(1,'#08271cf5');ctx.fillStyle=grad;ctx.fillRect(20,20,1040,1880);ctx.strokeStyle=style==='minimal'?'#f9f1d9':'#ffda20';ctx.lineWidth=8;ctx.strokeRect(24,24,1032,1872);
 box(55,65,970,120,'#10231fe8',14);text('FERARUN',85,112,36,'#ffda20','italic 900');text('CONQUISTA',85,149,24,'#faf0ce');for(const [i,a]of[['10,04','KM'],['5:11','/KM'],['52:04','TEMPO']].entries()){const x=425+i*225;text(a[0],x,122,48,'#fff','800','center');text(a[1],x,155,21,'#c3cbbb','600','center')}
-if(style==='minimal'){text('10 KM',78,440,170,'#fff','900');text('COMPLETOS.',82,510,76,'#ffda20','800');text('FUI LÁ. FIZ POR MIM.',82,1520,58,'#fff');}
-else if(style==='comic'){ribbon('10 KM COMPLETOS!',50,235,980,166,109);ctx.save();ctx.translate(67,700);ctx.rotate(-.07);box(8,10,315,260,'#0e1b13');box(0,0,315,260,'#fff0c9');text('MISSÃO CUMPRIDA',25,50,36);['SAIR','CORRER','SOBREVIVER'].forEach((t,i)=>{box(25,78+i*54,35,35,'#207745',3);text('✓',42,107+i*54,33,'#fff','800','center');text(t,75,108+i*54,35)});ctx.restore();ctx.save();ctx.translate(780,600);ctx.rotate(.06);box(-27,0,260,300,'#131d17',95);box(-35,-8,260,300,'#fff1cc',95);text('PERNAS?',95,56,41,'#162219','italic 800','center');text('TREMEM.',95,105,46,'#b13123','italic 900','center');text('MAS DEU',95,163,43,'#162219','italic 800','center');box(-5,179,204,65,'#ffda20',8);text('CERTO!',95,231,49,'#162219','italic 900','center');ctx.restore();}
-if(style==='pack'){ribbon('VOCÊ CONSEGUIU!',50,235,980,166,108);drawFramed(images.matilha,'pack');ctx.save();ctx.shadowColor='#071d14';ctx.shadowBlur=14;text('A MATILHA CELEBRA COM VOCÊ.',540,1710,55,'#fff0d0','italic 900','center');text('Cada passo seu merece essa comemoração.',540,1760,34,'#fff0d0','600','center');ctx.restore();}
-if(style==='comic'){const img=images[p.id];ctx.save();ctx.beginPath();ctx.arc(240,1390,202,0,Math.PI*2);ctx.clip();ctx.drawImage(img,0,0,img.width*.49,img.height*.43,38,1188,404,404);ctx.restore();ctx.strokeStyle='#ffda20';ctx.lineWidth=8;ctx.beginPath();ctx.arc(240,1390,202,0,Math.PI*2);ctx.stroke();box(435,1320,575,280,'#fff0d0',7);text(p.name.toUpperCase(),465,1370,34,'#71531b','900');wrap('“'+p.quotes[quote]+'”',465,1430,510,46,'#172b21');ribbon('SOBREVIVI!  ✓',510,1660,490,100,66)}
-box(40,1790,1000,100,'#143a30e8');text('⌁ FERARUN',80,1856,62,'#fff1cf','italic 900');text('SUA CORRIDA TEM HISTÓRIA',995,1846,29,'#fff1cf','italic 700','right');document.querySelector('#characterPicker').hidden=style==='pack';document.querySelector('#shuffle').hidden=style==='pack';document.querySelector('#quoteLabel').textContent=style==='pack'?'A MATILHA TODA COM VOCÊ':'PALAVRA '+(p.id==='lyz'||p.id==='zoe'?'DA ':'DO ')+p.name.toUpperCase();document.querySelector('#quoteText').textContent=style==='pack'?'Zoe, Marvin, Mestre Otto e Lyz celebram sua conquista. Você conseguiu!':'“'+p.quotes[quote]+'”';}
+if(style==='minimal'){text('10 KM',78,440,170,'#fff','900');text('COMPLETOS.',82,510,76,'#ffda20','800');fittedQuote(activeQuote(),82,1430,916,280,58,'#fff');}
+else if(style==='comic'){ribbon('10 KM COMPLETOS!',50,235,980,166,109);ctx.save();ctx.translate(67,700);ctx.rotate(-.07);box(8,10,315,260,'#0e1b13');box(0,0,315,260,'#fff0c9');fitLine(missionVariants[missionIndex].title,25,50,270,36);missionVariants[missionIndex].items.forEach((t,i)=>{box(25,78+i*54,35,35,'#207745',3);text('✓',42,107+i*54,33,'#fff','800','center');fitLine(t,75,108+i*54,220,35)});ctx.restore();ctx.save();ctx.translate(780,600);ctx.rotate(.06);box(-27,0,260,300,'#131d17',95);box(-35,-8,260,300,'#fff1cc',95);const lines=bubbleVariants[bubbleIndex].lines;fitLine(lines[0],95,56,220,41,'#162219','center');fitLine(lines[1],95,105,220,46,'#b13123','center','italic 900');fitLine(lines[2],95,163,220,43,'#162219','center');box(-5,179,204,65,'#ffda20',8);fitLine(lines[3],95,231,190,49,'#162219','center','italic 900');ctx.restore();}
+if(style==='pack'){ribbon('VOCÊ CONSEGUIU!',50,235,980,166,108);drawFramed(images.matilha,'pack');ctx.save();ctx.shadowColor='#071d14';ctx.shadowBlur=14;fittedQuote(activeQuote(),540,1645,950,130,49,'#fff0d0','center');ctx.restore();}
+if(style==='comic'){const img=images[p.id];ctx.save();ctx.beginPath();ctx.arc(240,1390,202,0,Math.PI*2);ctx.clip();ctx.drawImage(img,0,0,img.width*.49,img.height*.43,38,1188,404,404);ctx.restore();ctx.strokeStyle='#ffda20';ctx.lineWidth=8;ctx.beginPath();ctx.arc(240,1390,202,0,Math.PI*2);ctx.stroke();box(435,1320,575,280,'#fff0d0',7);text(ownQuote()?'MINHA CONQUISTA':p.name.toUpperCase(),465,1370,34,'#71531b','900');fittedQuote('“'+activeQuote()+'”',465,1395,510,185,46,'#172b21');ribbon(finishVariants[finishIndex]+'  ✓',510,1660,490,100,66)}
+box(40,1790,1000,100,'#143a30e8');text('⌁ FERARUN',80,1856,62,'#fff1cf','italic 900');text('SUA CORRIDA TEM HISTÓRIA',995,1846,29,'#fff1cf','italic 700','right');document.querySelector('#characterPicker').hidden=style==='pack';}
 people.forEach((p,i)=>{const b=document.createElement('button');b.className='character';b.setAttribute('aria-pressed',i===0);b.innerHTML=`<span class="avatar"><img src="assets/${p.id}.png" alt=""></span>${p.name}`;b.onclick=()=>{selected=i;quote=0;document.querySelectorAll('.character').forEach((el,j)=>el.setAttribute('aria-pressed',i===j));draw()};document.querySelector('#characters').append(b)});
-document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(el=>el.setAttribute('aria-pressed',el===b));draw()});document.querySelector('#shuffle').onclick=()=>{quote=(quote+1)%people[selected].quotes.length;draw()};document.querySelector('#photoButton').onclick=()=>document.querySelector('#photo').click();document.querySelector('#photo').onchange=async e=>{if(!e.target.files[0])return;const url=URL.createObjectURL(e.target.files[0]);try{photo=await load(url);frames.photo={zoom:1,x:0,y:0};draw();status('Sua foto está na conquista.')}catch{status('Não foi possível abrir esta foto. Tente JPG ou PNG.')}finally{URL.revokeObjectURL(url)}};
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(el=>el.setAttribute('aria-pressed',el===b));draw()});document.querySelector('#photoButton').onclick=()=>document.querySelector('#photo').click();document.querySelector('#photo').onchange=async e=>{if(!e.target.files[0])return;const url=URL.createObjectURL(e.target.files[0]);try{photo=await load(url);frames.photo={zoom:1,x:0,y:0};draw();status('Sua foto está na conquista.')}catch{status('Não foi possível abrir esta foto. Tente JPG ou PNG.')}finally{URL.revokeObjectURL(url)}};
 function status(t){document.querySelector('#status').textContent=t}function blob(){return new Promise(r=>canvas.toBlob(r,'image/png'))}async function download(){const b=await blob(),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='ferarun-minha-conquista.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);status('Imagem pronta. Abra o Instagram e adicione ao seu Stories.')}document.querySelector('#download').onclick=download;document.querySelector('#share').onclick=async()=>{const file=new File([await blob()],'ferarun-minha-conquista.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Minha conquista FeraRun'});status('Conquista compartilhada!')}catch(e){if(e.name!=='AbortError')await download()}}else await download()};
 Promise.all([load('assets/matilha-transparente.png').then(i=>images.matilha=i),document.fonts.ready,load('assets/corredora.png').then(i=>photo=i),...people.map(p=>load('assets/'+p.id+'.png').then(i=>images[p.id]=i))]).then(()=>{ready=true;draw()}).catch(()=>status('Não foi possível carregar a prévia. Recarregue a página.'));
 
@@ -36,3 +74,12 @@ canvas.addEventListener('keydown',e=>{const f=frames[target],step=e.shiftKey?60:
 document.querySelector('#zoom').addEventListener('input',e=>{frames[target].zoom=Number(e.target.value);draw()});
 document.querySelector('#resetFrame').onclick=()=>{frames[target]={zoom:1,x:0,y:0};draw()};
 document.querySelector('#framingTarget').onchange=e=>{target=e.target.value;syncFraming()};
+
+document.querySelector('#quoteMode').onchange=e=>{quoteMode=e.target.value;draw()};
+document.querySelector('#customQuote').oninput=e=>{customQuote=e.target.value.slice(0,120);draw()};
+
+document.querySelector('#nextMission').onclick=()=>cyclePanel('mission');
+document.querySelector('#nextBubble').onclick=()=>cyclePanel('bubble');
+document.querySelector('#nextQuote').onclick=()=>cyclePanel('quote');
+
+document.querySelector('#nextFinish').onclick=()=>cyclePanel('finish');
