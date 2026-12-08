@@ -1,8 +1,8 @@
 import {readFile,writeFile} from 'node:fs/promises';
 const root=new URL('../',import.meta.url);
 const read=path=>readFile(new URL(path,root),'utf8');
-const geometry=(await read('dist/framing.mjs')).replaceAll('export function','function');
-const app=(await read('dist/app.js')).replace(/^import .*;\n/,'')
+const geometry=(await read('src/framing.mjs')).replaceAll('export function','function');
+const app=(await read('src/app.js')).replace(/^import .*;\n/,'')
  .replace('i.src=src','i.src=window.FERAL_LOCAL_ASSETS?.[src]||src')
  .replace('src="assets/${p.id}.png"','src="${window.FERAL_LOCAL_ASSETS?.[\'assets/\'+p.id+\'.png\']||\'assets/\'+p.id+\'.png\'}"');
 const classic=geometry+'\n'+app;
@@ -14,7 +14,7 @@ for(const name of ['corredora','marvin','zoe','lyz','mestre-otto','matilha-trans
 }
 const assetScript='window.FERAL_LOCAL_ASSETS='+JSON.stringify(assets)+';';
 await writeFile(new URL('dist/assets-local.js',root),'// Generated for direct file opening only.\n'+assetScript+'\n');
-const css=(await read('dist/style.css')).replace(/^@import[^\r\n]*(?:\r?\n|$)/gm,'');
+const css=(await read('src/style.css')).replace(/^@import[^\r\n]*(?:\r?\n|$)/gm,'');
 const safeScript=source=>source.replace(/<\/script/gi,'<\\/script');
 const html=(await read('scripts/index.template.html'))
  .replace(/<link rel="stylesheet"[^>]*>/,'<style>'+css+'</style>')
