@@ -22,6 +22,28 @@ const bubbleVariants=[
 ];
 const finishVariants=['SOBREVIVI!','EU CONSEGUI!','TÁ NA CONTA!','MAIS UMA PRA CONTA!','FUI LÁ E FIZ!'];
 let missionIndex=0,bubbleIndex=0,finishIndex=0;
+const recommendations={
+ 'tired|met|pace':{person:'maia',quote:1,why:'Você alcançou o ritmo que queria. Maia celebra uma conquista feita no seu próprio passo.'},
+ 'spent|missed|finished':{person:'marvin',quote:2,why:'Mesmo sem chegar à meta desejada, você concluiu. Marvin valoriza a constância e o esforço de hoje.'},
+ 'spent|missed|showed':{person:'marvin',quote:0,why:'Hoje, aparecer e fazer o que deu já conta. Marvin lembra que cada passo soma.'},
+ 'fresh|exceeded|pace':{person:'duke',quote:0,why:'Você superou sua meta. Duke puxa a conversa para o próximo passo do seu desempenho.'},
+ 'fresh|met|finished':{person:'zoe',quote:2,why:'Você concluiu do jeito que queria. Zoe transforma essa chegada em celebração.'},
+ 'tired|none|challenge':{person:'mestre-otto',quote:2,why:'Foi um desafio sem uma meta numérica. Mestre Otto reconhece o esforço que ninguém viu.'}
+};
+function chooseRecommendation(){
+ const value=name=>document.querySelector(`input[name="${name}"]:checked`)?.value;
+ const fatigue=value('fatigue'),goal=value('goal'),celebrate=value('celebrate');
+ let rec=recommendations[`${fatigue}|${goal}|${celebrate}`];
+ if(!rec&&goal==='missed')rec={person:'marvin',quote:2,why:'A meta não veio hoje, mas terminar a corrida também é uma conquista. Marvin reconhece o caminho feito.'};
+ if(!rec&&goal==='exceeded')rec={person:'duke',quote:0,why:'Você foi além da meta. Duke celebra o resultado e o trabalho que trouxe você até aqui.'};
+ if(!rec&&fatigue==='spent')rec={person:'marvin',quote:2,why:'Foi uma corrida puxada e você chegou ao fim. Marvin lembra que o esforço de hoje merece respeito.'};
+ if(!rec&&celebrate==='pace')rec={person:'maia',quote:1,why:'Você quer guardar o seu ritmo de hoje. Maia celebra correr no próprio passo.'};
+ if(!rec&&celebrate==='challenge')rec={person:'mestre-otto',quote:2,why:'Você encarou um desafio. Mestre Otto reconhece o esforço que ninguém viu.'};
+ return rec||{person:'zoe',quote:2,why:'Você concluiu a corrida. Zoe ajuda a comemorar a chegada de hoje.'};
+}
+function openEditor(rec){if(rec){selected=people.findIndex(p=>p.id===rec.person);quote=rec.quote;quoteMode='suggested';customQuote='';document.querySelector('#quoteMode').value='suggested';document.querySelectorAll('.character').forEach((el,j)=>el.setAttribute('aria-pressed',j===selected));draw();document.querySelector('#recommendationText').textContent=rec.why;document.querySelector('#recommendationCard').hidden=false}document.querySelector('#postRun').hidden=true;document.querySelector('#mainContent').hidden=false;}
+document.querySelector('#recommend').onclick=()=>openEditor(chooseRecommendation());
+document.querySelector('#skipQuestions').onclick=()=>openEditor();
 function syncInteractions(){
  const mission=document.querySelector('#nextMission'),bubble=document.querySelector('#nextBubble'),message=document.querySelector('#nextQuote');
  mission.hidden=bubble.hidden=style!=='comic';
@@ -83,3 +105,5 @@ document.querySelector('#nextBubble').onclick=()=>cyclePanel('bubble');
 document.querySelector('#nextQuote').onclick=()=>cyclePanel('quote');
 
 document.querySelector('#nextFinish').onclick=()=>cyclePanel('finish');
+
+document.querySelector('#retakeQuestions').onclick=()=>{document.querySelector('#recommendationCard').hidden=true;document.querySelector('#mainContent').hidden=true;document.querySelector('#postRun').hidden=false};
