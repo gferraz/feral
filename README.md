@@ -18,4 +18,4 @@ Organização dos arquivos:
 - prompts/: prompts salvos para geração de imagens.
 - dist/assets/: imagens disponíveis para a aplicação, incluindo maia.png e duke.png.
 
-As fichas da Maia e do Duke foram adicionadas como assets; sua inclusão nas telas e no seletor de personagens é uma alteração separada. O build standalone incorpora as imagens explicitamente listadas em scripts/build-local.mjs.
+Maia e Duke estão disponíveis no seletor de personagens com frases próprias. O build standalone incorpora as imagens explicitamente listadas em scripts/build-local.mjs.
