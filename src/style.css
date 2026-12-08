@@ -18,5 +18,7 @@ canvas{touch-action:none;cursor:grab}canvas.dragging{cursor:grabbing}canvas:focu
 .remove-hotspot:hover,.remove-hotspot:focus-visible{background:#b13123;border-color:#fff}
 .remove-mission{left:31%;top:35%}.remove-bubble{left:88%;top:29%}.remove-quote{left:88%;top:67%}.remove-avatar{left:31%;top:60%}.remove-finish{left:87%;top:84%}
 .remove-quote-pack{left:88%;top:83%}
+.remove-pack{left:89%;top:52%}
+.pack-hotspot{left:6.019%;top:24%;width:87.963%;height:58%}
 .restore-panels{display:block;margin:6px auto 0;text-decoration:underline;color:var(--yellow)}
 @media(max-width:620px){.characters{grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;row-gap:14px}}
