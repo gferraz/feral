@@ -63,6 +63,12 @@ function chooseRecommendation(){
  return rec;
 }
 function openEditor(rec){if(rec){selected=people.findIndex(p=>p.id===rec.person);quote=rec.quote;missionIndex=bubbleIndex=finishIndex=0;Object.keys(visiblePanels).forEach(k=>visiblePanels[k]=true);quoteMode='suggested';customQuote='';document.querySelector('#quoteMode').value='suggested';document.querySelectorAll('.character').forEach((el,j)=>el.setAttribute('aria-pressed',j===selected));draw();document.querySelector('#recommendationText').textContent=rec.why;document.querySelector('#recommendationCard').hidden=false}document.querySelector('#postRun').hidden=true;document.querySelector('#mainContent').hidden=false;}
+let runDistance=5;
+document.querySelectorAll('[data-distance]').forEach(button=>button.onclick=()=>{runDistance=Number(button.dataset.distance);document.querySelectorAll('[data-distance]').forEach(item=>item.setAttribute('aria-pressed',item===button));document.querySelector('#customDistance').value=''});
+document.querySelector('#customDistance').addEventListener('input',event=>{const value=Number(event.target.value);if(value>0&&value<=100){runDistance=value;document.querySelectorAll('[data-distance]').forEach(item=>item.setAttribute('aria-pressed','false'))}});
+document.querySelector('#startRun').onclick=()=>{document.querySelector('#preRun').hidden=true;document.querySelector('#routeRun').hidden=false;document.querySelector('#trail').innerHTML='PRÉ-CORRIDA <b>02</b>'};
+document.querySelector('#backDistance').onclick=()=>{document.querySelector('#routeRun').hidden=true;document.querySelector('#preRun').hidden=false;document.querySelector('#trail').innerHTML='PRÉ-CORRIDA <b>01</b>'};
+document.querySelector('#confirmRoute').onclick=()=>{const route=document.querySelector('input[name="route"]:checked').value;document.querySelector('#routeRun').hidden=true;document.querySelector('#postRun').hidden=false;document.querySelector('#trail').innerHTML='CORRIDA CONCLUÍDA <b>✓</b>';const label=route==='new'?'novo trajeto':document.querySelector(`input[name="route"][value="${route}"]`).nextElementSibling.querySelector('strong').textContent;status(`Boa corrida de ${runDistance} km em ${label}!`)};
 document.querySelector('#recommend').onclick=()=>openEditor(chooseRecommendation());
 document.querySelector('#skipQuestions').onclick=()=>openEditor();
 function syncInteractions(){

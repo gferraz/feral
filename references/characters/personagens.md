@@ -22,6 +22,8 @@ Coelha de pelagem creme, orelhas longas e expressivas, faixa laranja, camiseta e
 
 Referência: [marvin.png](marvin.png).
 
+Pose de interação: [marvin-perguntando.png](marvin-perguntando.png). Use esta imagem quando Marvin estiver falando diretamente com o corredor ou convidando-o a escolher a distância. Ela complementa a ficha oficial; não a substitui.
+
 Tartaruga verde, casco ocre visível nas costas com alças, faixa laranja amarrada, camiseta azul acinzentada com pequeno símbolo de montanha amarelo, shorts escuros, munhequeiras roxas, meias claras e tênis. Tranquilo, perseverante e bem-humorado; companheiro de jornada que encoraja a seguir em frente. O casco pertence à anatomia da tartaruga.
 
 ## Lyz
