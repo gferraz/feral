@@ -40,6 +40,8 @@ Sarcástica, teatral, provocadora e maliciosa, com charme calculado e um pouco d
 
 Referência: [mestre-otto.png](mestre-otto.png).
 
+Pose de interação: [otto-perguntando-trajeto.png](otto-perguntando-trajeto.png). Use quando Otto estiver ajudando o corredor a escolher um caminho, consultando e apontando um mapa. A pose complementa a ficha oficial; não a substitui.
+
 Rato antropomórfico idoso, focinho alongado, bigodes, cauda fina pouco peluda, pelagem grisalha nas faces, sobrancelhas brancas espessas, marcas de idade e cavanhaque curto, discreto e grisalho. Corpo compacto e firme de ex-lutador: ombros largos, antebraços fortes e barriga moderada. Preserve idade e robustez sem torná-lo jovem, muito magro ou excessivamente gordo.
 
 Agasalho de treino inspirado nos anos 80: moletom azul desbotado de mangas curtas sobre moletom azul-acinzentado claro com mangas longas e capuz abaixado, cordões claros, calça de moletom solta e tênis pretos de lona de cano alto com biqueira e sola claras. Sem túnica zen, faixa na cintura ou jaqueta esportiva moderna.
